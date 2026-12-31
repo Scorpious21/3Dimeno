@@ -1,0 +1,26 @@
+{
+  "name": "3Dimeno Video Editor",
+  "short_name": "3Dimeno",
+  "description": "Fast, mobile-first video editor PWA with multi-track timeline, one-thumb radial dial, auto-captions, and up to 4K 60fps export.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0A0A0C",
+  "theme_color": "#0A0A0C",
+  "categories": ["multimedia", "video", "productivity"],
+  "icons": [
+    {
+      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='44' fill='%230A0A0C'/%3E%3Crect x='14' y='14' width='164' height='164' rx='34' fill='%23141418' stroke='%2322C55E' stroke-width='6'/%3E%3Cpath d='M72 60l60 36-60 36V60z' fill='%2322C55E'/%3E%3C/svg%3E",
+      "sizes": "192x192",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%230A0A0C'/%3E%3Crect x='36' y='36' width='440' height='440' rx='88' fill='%23141418' stroke='%2322C55E' stroke-width='14'/%3E%3Cpath d='M196 156l158 100-158 100V156z' fill='%2322C55E'/%3E%3C/svg%3E",
+      "sizes": "512x512",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

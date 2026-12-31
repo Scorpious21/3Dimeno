@@ -1,0 +1,7 @@
+{
+  "version": "1.0.0",
+  "releasedAt": "2026-12-31",
+  "notes": "Initial 3Dimeno PWA release with multi-track timeline, radial dial, auto-captions, and WebCodecs export.",
+  "templates": [],
+  "effects": []
+}

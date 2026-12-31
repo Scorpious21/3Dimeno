@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#0A0A0C" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>3Dimeno — Fast Mobile-First Video Editor PWA</title>
+  <meta name="description" content="3Dimeno is a fast, mobile-first video editor PWA with a multi-track timeline, one-thumb radial dial, auto-captions, CapCut-style templates, and up to 4K 60fps watermark-free export." />
+  <meta name="keywords" content="3Dimeno, video editor, mobile video editor, PWA video editor, online video editor, auto captions, karaoke captions, 4K 60fps export, CapCut templates" />
+  <meta name="author" content="3Dimeno" />
+  <meta name="robots" content="index, follow" />
+  <link rel="canonical" href="https://3dimeno.netlify.app/" />
+  <!-- Open Graph / Social -->
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="3Dimeno" />
+  <meta property="og:title" content="3Dimeno — Fast Mobile-First Video Editor PWA" />
+  <meta property="og:description" content="Edit videos faster on mobile with a multi-track timeline, one-thumb radial dial, karaoke auto-captions, swappable templates, and up to 4K 60fps export with zero watermark." />
+  <meta property="og:url" content="https://3dimeno.netlify.app/" />
+  <!-- Twitter Card -->
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="3Dimeno — Fast Mobile-First Video Editor PWA" />
+  <meta name="twitter:description" content="Multi-track timeline, one-thumb radial dial, auto-captions, and 4K 60fps export with zero watermark." />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebApplication",
+    "name": "3Dimeno",
+    "url": "https://3dimeno.netlify.app/",
+    "applicationCategory": "MultimediaApplication",
+    "operatingSystem": "Any",
+    "description": "Fast, mobile-first video editor PWA with multi-track timeline, one-thumb radial dial, auto-captions, templates, and up to 4K 60fps export.",
+    "offers": {
+      "@type": "Offer",
+      "price": "0",
+      "priceCurrency": "USD"
+    }
+  }
+  </script>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            obsidian: '#0A0A0C',
+            surface: '#141418',
+            emerald: { 500: '#22C55E', 400: '#4ADE80' }
+          }
+        }
+      }
+    };
+  </script>
+  <link rel="stylesheet" href="./css/app.css" />
+</head>
+<body>
+  <input id="input-media-file" type="file" accept="video/*,audio/*,image/*" class="hidden" />
+
+  <!-- OTA Update Toast -->
+  <button id="ota-toast" class="px-4 py-2.5 rounded-full bg-emerald-500 text-zinc-950 text-xs font-bold shadow-lg flex items-center gap-2">
+    <span class="w-2 h-2 rounded-full bg-zinc-950 animate-pulse"></span>
+    Update Available — Tap to reload
+  </button>
+
+  <div id="app">
+    <!-- ==================== SCREEN 0: SPLASH ==================== -->
+    <section id="screen-splash" class="app-screen active items-center justify-center">
+      <div class="relative flex flex-col items-center">
+        <div class="splash-glow"></div>
+        <div class="relative w-16 h-16 rounded-2xl bg-[#141418] border border-zinc-800 flex items-center justify-center shadow-2xl mb-4">
+          <svg class="w-8 h-8 text-emerald-500" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M8 5.14v14l11-7-11-7z"/>
+          </svg>
+        </div>
+        <h1 class="relative text-2xl font-extrabold tracking-tight text-white">3Dimeno</h1>
+        <p class="relative text-[11px] uppercase tracking-[0.22em] text-zinc-500 mt-1 mb-7">Mobile Studio</p>
+        <div class="shimmer-track">
+          <div id="splash-progress" class="shimmer-bar"></div>
+        </div>
+        <p id="splash-status" class="text-[11px] text-zinc-500 mt-3 font-mono-tabular">Loading engine...</p>
+      </div>
+    </section>
+
+    <!-- ==================== SCREEN 0.5: ONBOARDING ==================== -->
+    <section id="screen-onboarding" class="app-screen">
+      <div class="flex items-center justify-between px-4 pt-3 pb-1">
+        <span class="text-xs font-bold tracking-tight text-zinc-400">3Dimeno</span>
+        <button id="btn-onboarding-skip" class="touch-btn px-3 text-xs font-semibold text-zinc-400 hover:text-white">Skip</button>
+      </div>
+
+      <div class="flex-1 overflow-hidden">
+        <div id="onboarding-track" class="onboarding-track">
+          <!-- Slide 1 -->
+          <div class="onboarding-slide">
+            <div class="w-44 h-56 rounded-3xl bg-[#141418] border border-zinc-800 flex flex-col items-center justify-center gap-3 mb-7 shadow-2xl relative overflow-hidden">
+              <div class="absolute inset-x-0 top-0 h-28 bg-gradient-to-b from-emerald-500/15 to-transparent"></div>
+              <div class="w-20 h-20 rounded-full border border-emerald-500/40 bg-emerald-500/10 flex items-center justify-center">
+                <div class="w-10 h-10 rounded-full bg-emerald-500 text-zinc-950 flex items-center justify-center shadow-[0_0_20px_rgba(34,197,94,0.6)]">
+                  <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path d="M6 4v16M18 4v16M10 8l4 4-4 4"/></svg>
+                </div>
+              </div>
+              <div class="w-32 h-2 rounded-full bg-zinc-800 overflow-hidden"><div class="w-2/3 h-full bg-emerald-500"></div></div>
+              <div class="w-24 h-2 rounded-full bg-zinc-800"></div>
+            </div>
+            <h2 class="text-xl font-bold text-white">Simple edits, pro results</h2>
+            <p class="text-sm text-zinc-400 mt-2 max-w-[260px]">Clean 9:16 multi-track timeline paired with a one-thumb radial dial.</p>
+          </div>
+
+          <!-- Slide 2 -->
+          <div class="onboarding-slide">
+            <div class="w-44 h-56 rounded-3xl bg-[#141418] border border-zinc-800 flex flex-col items-center justify-center gap-2.5 mb-7 shadow-2xl">
+              <span class="px-3 py-1 rounded-md bg-emerald-500 text-zinc-950 text-xs font-extrabold">tiny</span>
+              <span class="text-sm font-bold text-white">bakery in Lisbon</span>
+              <div class="flex gap-1.5 mt-3">
+                <span class="w-9 h-12 rounded-lg border border-dashed border-emerald-500/60 bg-emerald-500/10"></span>
+                <span class="w-9 h-12 rounded-lg border border-dashed border-zinc-700 bg-zinc-900"></span>
+                <span class="w-9 h-12 rounded-lg border border-dashed border-zinc-700 bg-zinc-900"></span>
+              </div>
+            </div>
+            <h2 class="text-xl font-bold text-white">Templates & live effects</h2>
+            <p class="text-sm text-zinc-400 mt-2 max-w-[260px]">CapCut-style swappable slots, karaoke captions, and smooth keyframes.</p>
+          </div>
+
+          <!-- Slide 3 -->
+          <div class="onboarding-slide">
+            <div class="w-44 h-56 rounded-3xl bg-[#141418] border border-zinc-800 flex flex-col items-center justify-center gap-3 mb-7 shadow-2xl">
+              <div class="text-3xl font-black text-white font-mono-tabular">4K</div>
+              <div class="px-3 py-1 rounded-full bg-emerald-500/15 border border-emerald-500/40 text-emerald-400 text-xs font-semibold font-mono-tabular">60fps · Zero Watermark</div>
+              <div class="text-[11px] text-zinc-500 font-mono-tabular">H.264 · VP9 · HEVC</div>
+            </div>
+            <h2 class="text-xl font-bold text-white">Export up to 4K 60fps</h2>
+            <p class="text-sm text-zinc-400 mt-2 max-w-[260px]">Hardware-accelerated WebCodecs export with automatic fallback.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="px-6 pb-8 pt-2 flex flex-col items-center gap-5">
+        <div class="flex items-center gap-2">
+          <span class="dot-indicator active"></span>
+          <span class="dot-indicator"></span>
+          <span class="dot-indicator"></span>
+        </div>
+        <button id="btn-onboarding-next" class="w-full h-12 rounded-full bg-emerald-500 text-zinc-950 font-bold text-sm shadow-[0_6px_24px_rgba(34,197,94,0.35)] active:scale-[0.98] transition">
+          Next
+        </button>
+      </div>
+    </section>
+
+    <!-- ==================== SCREEN 0.7: AUTH ==================== -->
+    <section id="screen-auth" class="app-screen items-center justify-center px-6">
+      <div class="w-full rounded-3xl bg-[#141418] border border-zinc-800 p-7 flex flex-col items-center text-center shadow-2xl">
+        <div class="w-14 h-14 rounded-2xl bg-zinc-900 border border-emerald-500/40 flex items-center justify-center mb-4">
+          <svg class="w-7 h-7 text-emerald-500" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.14v14l11-7-11-7z"/></svg>
+        </div>
+        <h2 class="text-2xl font-extrabold text-white tracking-tight">3Dimeno</h2>
+        <p class="text-sm text-zinc-400 mt-1.5 mb-7">Sync your templates, effects & projects</p>
+
+        <button id="btn-google-signin" class="w-full h-12 rounded-full bg-white text-zinc-900 font-semibold text-sm flex items-center justify-center gap-3 shadow active:scale-[0.98] transition">
+          <svg class="w-4 h-4" viewBox="0 0 24 24">
+            <path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17z"/>
+            <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24z"/>
+            <path fill="#FBBC05" d="M5.28 14.24c-.24-.72-.38-1.49-.38-2.24s.14-1.52.38-2.24V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.99-3.14z"/>
+            <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96z"/>
+          </svg>
+          Continue with Google
+        </button>
+
+        <button id="btn-guest-signin" class="mt-4 touch-btn px-4 text-sm font-medium text-emerald-400 hover:text-emerald-300">
+          Continue as Guest
+        </button>
+
+        <p class="text-[11px] text-[#71717A] mt-6 leading-relaxed">
+          By continuing, you agree to 3Dimeno's local-first privacy policy. Your media stays on your device.
+        </p>
+      </div>
+    </section>
+
+    <!-- ==================== SCREEN 1: MINIMAL TIMELINE VIEW ==================== -->
+    <section id="screen-editor-timeline" class="app-screen">
+      <!-- Top Bar -->
+      <header class="flex items-center justify-between px-3 py-1.5 shrink-0">
+        <button id="btn-user-avatar" class="touch-btn w-9 h-9 rounded-full bg-zinc-900 border border-zinc-800 text-xs font-bold text-zinc-200" title="Account">G</button>
+
+        <div class="flex items-center rounded-full bg-[#141418] border border-zinc-800 p-0.5">
+          <button id="btn-undo" class="touch-btn w-10 h-9 min-h-[36px] text-zinc-200" title="Undo">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 14L4 9l5-5M4 9h10.5a5.5 5.5 0 010 11H11"/></svg>
+          </button>
+          <button id="btn-redo" class="touch-btn w-10 h-9 min-h-[36px] text-zinc-200" title="Redo">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 14l5-5-5-5M20 9H9.5a5.5 5.5 0 000 11H13"/></svg>
+          </button>
+        </div>
+
+        <button id="btn-open-export" class="h-9 px-4 rounded-full bg-emerald-500 text-zinc-950 text-xs font-bold flex items-center gap-1.5 shadow-[0_0_16px_rgba(34,197,94,0.3)] active:scale-95 transition">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M12 4v12M8 8l4-4 4 4"/></svg>
+          Export
+        </button>
+      </header>
+
+      <!-- Center 9:16 Preview -->
+      <div class="flex-1 flex flex-col items-center justify-center px-4 min-h-0">
+        <div class="preview-frame h-full max-h-[340px]">
+          <canvas id="canvas-timeline" width="270" height="480" class="w-full h-full block"></canvas>
+          <span id="dur-timeline" class="absolute bottom-2.5 left-2.5 px-2 py-0.5 rounded-md bg-black/65 backdrop-blur text-[10px] font-mono-tabular text-white">0:14</span>
+          <button id="btn-expand-dial" class="absolute bottom-2 right-2 w-8 h-8 rounded-lg bg-black/65 backdrop-blur text-white flex items-center justify-center" title="Open Radial Dial">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Playback Bar -->
+      <div class="flex items-center justify-between px-4 py-2 shrink-0">
+        <span id="timecode-timeline" class="text-[11px] font-mono-tabular text-zinc-300 w-24">0:06.2 / 0:14.0</span>
+        <button id="btn-play" class="w-11 h-11 rounded-full bg-white text-zinc-950 flex items-center justify-center shadow-lg active:scale-95 transition" aria-label="Play or Pause">
+          <svg id="play-icon" class="w-5 h-5 ml-0.5" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5.14v14l11-7-11-7z"/></svg>
+        </button>
+        <span id="badge-res" class="text-[10px] font-mono-tabular text-zinc-400 w-24 text-right">1080p · 30fps</span>
+      </div>
+
+      <!-- Multi-Track Timeline -->
+      <div class="bg-[#0E0E12] border-t border-zinc-800/90 px-2 pt-2 pb-1 shrink-0">
+        <div class="flex">
+          <!-- Track Labels -->
+          <div class="w-11 shrink-0 flex flex-col text-[9px] text-zinc-500 font-medium pt-4 gap-0">
+            <div class="h-11 flex items-center">Video</div>
+            <div class="h-7 flex items-center">Text</div>
+            <div class="h-7 flex items-center">Music</div>
+            <div class="h-7 flex items-center">Voice</div>
+          </div>
+
+          <!-- Scrollable Tracks -->
+          <div id="timeline-viewport" class="timeline-viewport hide-scrollbar flex-1 relative">
+            <div id="timeline-inner" class="relative pb-1">
+              <div id="timeline-ruler" class="relative h-4 mb-0.5"></div>
+              <div id="track-video" class="relative h-11 mb-0.5"></div>
+              <div id="track-text" class="relative h-7 mb-0.5"></div>
+              <div id="track-music" class="relative h-7 mb-0.5"></div>
+              <div class="relative h-7 rounded-lg border border-dashed border-zinc-800 bg-zinc-950/60 flex items-center px-2.5 text-[10px] text-zinc-500">
+                Tap to record voiceover
+              </div>
+              <div id="timeline-playhead" class="timeline-playhead"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Bottom Tool Bar -->
+      <nav class="grid grid-cols-6 items-center px-1 py-1 bg-[#0A0A0C] border-t border-zinc-800/80 shrink-0">
+        <button data-tool="trim" class="touch-btn flex-col gap-0.5 rounded-xl text-emerald-400">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 4v16M18 4v16M10 8l4 4-4 4"/></svg>
+          <span class="text-[10px] font-medium">Trim</span>
+        </button>
+        <button data-tool="text" class="touch-btn flex-col gap-0.5 rounded-xl text-zinc-400">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 7V4h16v3M9 20h6M12 4v16"/></svg>
+          <span class="text-[10px] font-medium">Text</span>
+        </button>
+        <button data-tool="audio" class="touch-btn flex-col gap-0.5 rounded-xl text-zinc-400">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 5h6v6H4zM14 5h6v6h-6zM4 15h6v4H4zM14 15h6v4h-6z"/></svg>
+          <span class="text-[10px] font-medium">Slots</span>
+        </button>
+        <button data-tool="filters" class="touch-btn flex-col gap-0.5 rounded-xl text-zinc-400">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M7 12h10M10 18h4"/></svg>
+          <span class="text-[10px] font-medium">Filters</span>
+        </button>
+        <button data-tool="effects" class="touch-btn flex-col gap-0.5 rounded-xl text-zinc-400">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 2L3 14h7l-1 8 10-12h-7l1-8z"/></svg>
+          <span class="text-[10px] font-medium">Effects</span>
+        </button>
+        <button data-tool="speed" class="touch-btn flex-col gap-0.5 rounded-xl text-zinc-400">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+          <span class="text-[10px] font-medium">1x</span>
+        </button>
+      </nav>
+    </section>
+
+    <!-- ==================== SCREEN 2: ONE-THUMB RADIAL DIAL VIEW ==================== -->
+    <section id="screen-editor-dial" class="app-screen">
+      <header class="flex items-center justify-between px-3 py-1.5 shrink-0">
+        <button id="btn-dial-back" class="touch-btn text-zinc-300" title="Back to Timeline">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+        <span id="timecode-dial" class="text-[11px] font-mono-tabular text-zinc-300">0:06.2 / 0:14.0</span>
+        <button id="btn-open-export-dial" class="h-9 px-4 rounded-full bg-emerald-500 text-zinc-950 text-xs font-bold flex items-center gap-1.5">
+          Export
+        </button>
+      </header>
+
+      <div class="flex-1 px-4 pt-1 pb-2 flex items-center justify-center min-h-0">
+        <div class="preview-frame w-full h-full max-h-[430px] aspect-auto">
+          <canvas id="canvas-dial" width="320" height="480" class="w-full h-full block"></canvas>
+        </div>
+      </div>
+
+      <div class="flex items-center justify-center pb-5 pt-1 shrink-0">
+        <div id="radial-wrap" class="radial-dial-wrap">
+          <div id="radial-ring" class="radial-dial-ring"></div>
+          <div class="dial-center-hub">
+            <span id="dial-hub-label" class="text-sm font-bold text-white">Trim</span>
+            <span class="text-[10px] text-zinc-500 mt-0.5">rotate to switch</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SCREEN 3: TITLE & AUTO-CAPTIONS VIEW ==================== -->
+    <section id="screen-editor-captions" class="app-screen">
+      <header class="flex items-center justify-between px-3 py-1.5 shrink-0">
+        <button id="btn-captions-cancel" class="touch-btn px-2 text-sm text-zinc-400">Cancel</button>
+        <div class="flex items-center rounded-full bg-[#141418] border border-zinc-800 p-0.5">
+          <button id="btn-mode-title" class="px-3.5 py-1.5 rounded-full text-xs font-semibold text-zinc-400">Title</button>
+          <button id="btn-mode-captions" class="px-3.5 py-1.5 rounded-full text-xs font-semibold bg-zinc-700 text-white">Captions</button>
+        </div>
+        <button id="btn-captions-done" class="h-9 px-4 rounded-full bg-emerald-500 text-zinc-950 text-xs font-bold">Done</button>
+      </header>
+
+      <div class="flex justify-center py-2 shrink-0">
+        <div class="preview-frame h-[230px]">
+          <canvas id="canvas-captions" width="270" height="480" class="w-full h-full block"></canvas>
+          <span id="dur-captions" class="absolute bottom-2 left-2 px-1.5 py-0.5 rounded bg-black/65 text-[10px] font-mono-tabular text-white">0:14</span>
+        </div>
+      </div>
+
+      <div class="flex-1 flex flex-col px-4 min-h-0">
+        <div class="flex items-center justify-between pb-2.5 border-b border-zinc-800/80">
+          <div>
+            <div class="text-xs font-bold text-white">Auto captions</div>
+            <div class="text-[10px] text-zinc-500">English · 98% confidence · tap a word to fix</div>
+          </div>
+          <div id="toggle-auto-captions" class="toggle-switch on"></div>
+        </div>
+
+        <div id="captions-list" class="flex-1 overflow-y-auto slim-scroll py-1"></div>
+
+        <div class="pt-3 pb-3 border-t border-zinc-800/80 space-y-3 shrink-0">
+          <div id="caption-styles" class="flex gap-2"></div>
+          <div class="flex items-center gap-3">
+            <span class="text-[11px] text-zinc-500 shrink-0">Highlight</span>
+            <div id="caption-swatches" class="flex items-center gap-2.5"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- ==================== EXPORT MODAL ==================== -->
+  <div id="modal-export" class="modal-backdrop">
+    <div class="modal-sheet space-y-4">
+      <div class="w-10 h-1 rounded-full bg-zinc-700 mx-auto"></div>
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-bold text-white">Export Video</h3>
+        <span id="export-codec-status" class="text-[10px] font-mono-tabular text-zinc-400">Checking codec...</span>
+      </div>
+
+      <div>
+        <div class="text-[11px] text-zinc-500 mb-2">Resolution</div>
+        <div class="grid grid-cols-3 gap-2">
+          <button data-exp-res="1080p" class="style-chip active">1080p</button>
+          <button data-exp-res="2K" class="style-chip">2K</button>
+          <button data-exp-res="4K" class="style-chip">4K</button>
+        </div>
+      </div>
+
+      <div>
+        <div class="text-[11px] text-zinc-500 mb-2">Frame Rate</div>
+        <div class="grid grid-cols-2 gap-2">
+          <button data-exp-fps="30" class="style-chip active">30 fps</button>
+          <button data-exp-fps="60" class="style-chip">60 fps</button>
+        </div>
+      </div>
+
+      <div>
+        <div class="text-[11px] text-zinc-500 mb-2">Codec</div>
+        <div class="grid grid-cols-3 gap-2">
+          <button data-exp-codec="h264" class="style-chip active">H.264</button>
+          <button data-exp-codec="vp9" class="style-chip">VP9</button>
+          <button data-exp-codec="hevc" class="style-chip">HEVC</button>
+        </div>
+      </div>
+
+      <div id="export-progress-wrap" class="hidden space-y-1.5">
+        <div class="h-1.5 rounded-full bg-zinc-800 overflow-hidden">
+          <div id="export-progress-bar" class="h-full bg-emerald-500 transition-all" style="width:0%"></div>
+        </div>
+        <div id="export-progress-text" class="text-[11px] text-zinc-400 font-mono-tabular text-center">Preparing...</div>
+      </div>
+
+      <button id="btn-start-export" class="w-full h-12 rounded-full bg-emerald-500 text-zinc-950 font-bold text-sm shadow-lg active:scale-[0.98] transition">
+        Export Now (No Watermark)
+      </button>
+    </div>
+  </div>
+
+  <!-- ==================== EFFECTS MODAL ==================== -->
+  <div id="modal-effects" class="modal-backdrop">
+    <div class="modal-sheet space-y-4">
+      <div class="w-10 h-1 rounded-full bg-zinc-700 mx-auto"></div>
+      <h3 class="text-base font-bold text-white">Effects Plugin Registry</h3>
+      <div id="effects-grid" class="grid grid-cols-2 gap-2.5"></div>
+    </div>
+  </div>
+
+  <!-- ==================== TEMPLATES MODAL ==================== -->
+  <div id="modal-templates" class="modal-backdrop">
+    <div class="modal-sheet space-y-4">
+      <div class="w-10 h-1 rounded-full bg-zinc-700 mx-auto"></div>
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-bold text-white">Templates (.3dmt)</h3>
+        <button id="btn-save-template" class="px-3 py-1.5 rounded-full bg-zinc-800 border border-zinc-700 text-[11px] font-semibold text-emerald-400">
+          + Save as Template
+        </button>
+      </div>
+      <div id="templates-list" class="space-y-2.5"></div>
+    </div>
+  </div>
+
+  <!-- ==================== PROFILE MODAL ==================== -->
+  <div id="modal-profile" class="modal-backdrop">
+    <div class="modal-sheet space-y-4">
+      <div class="w-10 h-1 rounded-full bg-zinc-700 mx-auto"></div>
+      <div id="profile-user-info"></div>
+      <button id="btn-signout" class="w-full h-11 rounded-full bg-zinc-800 border border-zinc-700 text-sm font-semibold text-red-400">
+        Sign Out
+      </button>
+    </div>
+  </div>
+
+  <script type="module" src="./js/app.js"></script>
+</body>
+</html>
